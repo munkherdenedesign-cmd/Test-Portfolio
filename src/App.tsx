@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Analytics } from '@vercel/analytics/react';
 import { Portfolio, Project } from './types/portfolio';
 import { PublicPortfolioView } from './components/PublicPortfolioView';
 import { PublicSiteNavigation } from './components/PublicSiteNavigation';
@@ -180,19 +181,32 @@ export default function App() {
     setCurrentPath(targetUrl);
   };
 
-  if (currentPath === '/admin/reset-password') return <PasswordReset />;
+  if (currentPath === '/admin/reset-password') return (
+    <>
+      <PasswordReset />
+      <Analytics />
+    </>
+  );
 
   // 1. Render Admin Portal
   if (isAdminRoute && !previewStaged) {
     if (!adminUser) {
-      return <AdminAuth onAuthenticated={(user) => setAdminUser(user)} />;
+      return (
+        <>
+          <AdminAuth onAuthenticated={(user) => setAdminUser(user)} />
+          <Analytics />
+        </>
+      );
     }
     return (
-      <AdminDashboard
-        currentUser={adminUser}
-        onSignOut={handleSignOut}
-        onPreviewPortfolio={handlePreviewPortfolio}
-      />
+      <>
+        <AdminDashboard
+          currentUser={adminUser}
+          onSignOut={handleSignOut}
+          onPreviewPortfolio={handlePreviewPortfolio}
+        />
+        <Analytics />
+      </>
     );
   }
 
@@ -204,6 +218,7 @@ export default function App() {
         {publicNav}
         <PublicInfoPage page={currentPath === '/about' ? 'about' : 'contact'} signatureUrl={portfolioData.portfolio?.signatureUrl} onNavigate={navigateWithTransition} />
         {transitionOverlay}
+        <Analytics />
       </>
     );
   }
@@ -211,24 +226,30 @@ export default function App() {
   // 2. Render Public Portfolio View (Minimal, editorial, no public profession tabs, no public admin links)
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0b0c10] flex items-center justify-center text-xs font-mono text-neutral-500">
-        Loading...
-      </div>
+      <>
+        <div className="min-h-screen bg-[#0b0c10] flex items-center justify-center text-xs font-mono text-neutral-500">
+          Loading...
+        </div>
+        <Analytics />
+      </>
     );
   }
 
   if (!portfolioData.portfolio) {
     return (
-      <div className="min-h-screen bg-[#0b0c10] flex flex-col items-center justify-center p-6 text-center text-white">
-        <h2 className="text-xl font-medium mb-2">Portfolio Not Found</h2>
-        <p className="text-sm text-neutral-400 mb-6">This portfolio does not exist or has not been published.</p>
-        <button
-          onClick={() => navigate('/')}
-          className="px-4 py-2 bg-white text-black text-xs font-mono uppercase tracking-wider rounded-lg cursor-pointer"
-        >
-          Return Home
-        </button>
-      </div>
+      <>
+        <div className="min-h-screen bg-[#0b0c10] flex flex-col items-center justify-center p-6 text-center text-white">
+          <h2 className="text-xl font-medium mb-2">Portfolio Not Found</h2>
+          <p className="text-sm text-neutral-400 mb-6">This portfolio does not exist or has not been published.</p>
+          <button
+            onClick={() => navigate('/')}
+            className="px-4 py-2 bg-white text-black text-xs font-mono uppercase tracking-wider rounded-lg cursor-pointer"
+          >
+            Return Home
+          </button>
+        </div>
+        <Analytics />
+      </>
     );
   }
 
@@ -248,6 +269,7 @@ export default function App() {
           previewMode={Boolean(previewStaged)}
         />
       </motion.div>
+      <Analytics />
     </>
   );
 }
